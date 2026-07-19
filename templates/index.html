@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body { background-color: #f8f9fa; }
+        .banner-img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; }
+        .news-item { cursor: pointer; }
+        .news-item:hover { background-color: #e9ecef; }
+        .source-item { padding: 10px; border-bottom: 1px solid #dee2e6; }
+        .source-item:last-child { border-bottom: none; }
+        .source-item a { text-decoration: none; color: #007bff; }
+        .source-item a:hover { text-decoration: underline; }
+        .sentiment-positive { color: #28a745; }
+        .sentiment-negative { color: #dc3545; }
+        .sentiment-neutral { color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <img src="/static/banner.jpg.jpg" alt="News Banner" class="banner-img mb-4">
+        <h1 class="text-center mb-4">Fake News Detection System</h1>
+        <div class="text-center mb-4">
+            <a href="/dashboard" class="btn btn-secondary">View Dashboard</a>
+        </div>
+        <form method="POST" class="text-center" onsubmit="return validateForm()">
+            <div class="mb-3">
+                <label for="news_text" class="form-label">Enter News Headline or Text:</label>
+                <textarea class="form-control" name="news_text" id="news_text" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Check News</button>
+        </form>
+        {% if error %}
+            <p class="text-danger text-center mt-3">{{ error }}</p>
+        {% endif %}
+        {% if history %}
+            <h3 class="text-center mt-5">Recent Predictions</h3>
+            <ul class="list-group">
+                {% for entry in history %}
+                    <li class="list-group-item">
+                        {{ entry.text }}: {{ entry.prediction }} ({{ "%.2f" | format(entry.confidence) }}%)
+                        - Sentiment: <span class="sentiment-{{ entry.sentiment | lower }}">{{ entry.sentiment }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if news_articles %}
+            <h3 class="text-center mt-5">Live News Headlines</h3>
+            <ul class="list-group">
+                {% for article in news_articles %}
+                    <li class="list-group-item news-item" onclick="fillHeadline('{{ article.title | escape }}')">
+                        {{ article.title }} - <small>{{ article.source.name }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <h3 class="text-center mt-5">Recommended Reliable News Sources</h3>
+        <div class="card">
+            <div class="card-body">
+                {% for source in reliable_sources %}
+                    <div class="source-item">
+                        <a href="{{ source.url }}" target="_blank">{{ source.name }}</a>
+                        <p class="mb-0"><small>{{ source.description }}</small></p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <script>
+        function validateForm() {
+            const text = document.getElementById('news_text').value.trim();
+            if (text.length < 5) {
+                alert('Please enter a headline or text with at least 5 characters.');
+                return false;
+            }
+            return true;
+        }
+
+        function fillHeadline(headline) {
+            document.getElementById('news_text').value = headline;
+        }
+    </script>
+</body>
+</html>
